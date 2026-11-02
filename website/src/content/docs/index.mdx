@@ -1,0 +1,54 @@
+---
+title: moreplay
+description: Let an AI assistant use your Android phone, then replay what it did without the AI.
+hero:
+  title: moreplay docs
+  tagline: Let an AI assistant use your Android phone. Once it has done a task, save the steps and replay them later without the AI.
+  actions:
+    - text: Get started
+      link: install/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/JastinXyz/moreplay
+      icon: external
+      variant: minimal
+---
+
+import Pm from "../../components/Pm.astro";
+import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+## Quick start
+
+Paste the setup prompt into your AI app and it walks you through, or do it yourself: check the
+phone, then add the MCP server.
+
+<Pm run={"{x} moreplay doctor\nclaude mcp add moreplay --scope user -- {x} moreplay"} />
+
+<img src="media/demo.gif" alt="Claude Code using moreplay to work out 7 × 6 on a phone's calculator and save the steps as a flow" />
+
+## Why moreplay
+
+<CardGrid>
+  <Card title="Fast" icon="rocket">
+    Reading the screen takes about 50 ms, not the usual 3 seconds. A small agent on the phone
+    keeps one UiAutomation connection open.
+  </Card>
+  <Card title="Cheap on tokens" icon="document">
+    A screen is 1-2 KB of text, and the four tools add about 850 tokens to each request.
+  </Card>
+  <Card title="Record once, replay for free" icon="random">
+    Save what the AI did as a short YAML flow and run it again with one command, no AI needed.
+  </Card>
+  <Card title="Works with your AI app" icon="puzzle">
+    Claude Code, Codex, Cursor, VS Code, Gemini CLI, Claude Desktop, or anything that speaks MCP.
+  </Card>
+</CardGrid>
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard title="Install" description="adb, USB debugging, and the doctor check." href="install/" />
+  <LinkCard title="Connect your AI app" description="Config for every MCP client." href="connect/" />
+  <LinkCard title="Record and replay" description="Turn a task into a flow you can run in CI." href="guides/record-and-replay/" />
+  <LinkCard title="Steps reference" description="Everything a flow or act call can do." href="reference/steps/" />
+</CardGrid>

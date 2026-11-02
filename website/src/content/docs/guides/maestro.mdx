@@ -1,0 +1,23 @@
+---
+title: Maestro
+description: Convert flows between moreplay and Maestro YAML.
+sidebar:
+  order: 3
+---
+
+import Pm from "../../../components/Pm.astro";
+
+Already using [Maestro](https://maestro.mobile.dev)? Flows convert both ways:
+
+<Pm run={"{x} moreplay export login > login.maestro.yaml\n{x} moreplay import checkout.maestro.yaml --out .moreplay/flows/checkout.yaml"} />
+
+Steps that have no equivalent on the other side are listed on stderr, never dropped silently.
+
+Things to check after converting:
+
+- Maestro reads text as a regex; moreplay matches the exact text first, then text that contains
+  it. Labels with characters like `(`, `+` or `?` may need a look.
+- `clearState` becomes `clear_app`, subflows become `run_flow`, and `${VAR}` stays a variable.
+- Only one tool can drive the phone at a time: stop Maestro Studio before running moreplay.
+
+Options: [command line reference](../../reference/cli/).

@@ -1,0 +1,86 @@
+---
+title: Connect your AI app
+description: Add moreplay as an MCP server to Claude Code, Codex, Cursor, VS Code, Gemini CLI and others.
+---
+
+import Pm from "../../components/Pm.astro";
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+export const args = (cmd, flag) => [...(flag ? [flag] : []), "moreplay"];
+export const mcp = (cmd, flag) =>
+  JSON.stringify({ mcpServers: { moreplay: { command: cmd, args: args(cmd, flag) } } }, null, 2);
+export const vscode = (cmd, flag) =>
+  JSON.stringify({ servers: { moreplay: { type: "stdio", command: cmd, args: args(cmd, flag) } } }, null, 2);
+
+moreplay is an [MCP](https://modelcontextprotocol.io) server, so any app that supports MCP can
+use it. Pick yours:
+
+<Tabs syncKey="client">
+  <TabItem label="Claude Code">
+    <Pm run="claude mcp add moreplay --scope user -- {x} moreplay" />
+    `--scope user` adds it for every folder. Without it, it only applies to the folder you ran
+    the command in.
+  </TabItem>
+  <TabItem label="Codex CLI">
+    <Pm run="codex mcp add moreplay -- {x} moreplay" />
+  </TabItem>
+  <TabItem label="VS Code">
+    Put this in `.vscode/mcp.json`, then use Copilot Chat in Agent mode. VS Code uses `servers`,
+    not `mcpServers`.
+    <Pm lang="json" npm={vscode("npx", "-y")} pnpm={vscode("pnpm", "dlx")} yarn={vscode("yarn", "dlx")} bun={vscode("bunx")} />
+  </TabItem>
+  <TabItem label="Others">
+    Claude Desktop, Cursor, Windsurf, Gemini CLI, Cline and most other apps take this in their
+    MCP config file:
+    <Pm lang="json" npm={mcp("npx", "-y")} pnpm={mcp("pnpm", "dlx")} yarn={mcp("yarn", "dlx")} bun={mcp("bunx")} />
+
+    | App | Where the config lives |
+    |---|---|
+    | Claude Desktop | Settings > Developer > Edit Config |
+    | Cursor | `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project) |
+    | Windsurf | Cascade panel > MCP servers > Configure |
+    | Gemini CLI | `~/.gemini/settings.json` (all projects) or `.gemini/settings.json` (one project) |
+    | Cline | MCP Servers > Configure MCP Servers |
+  </TabItem>
+</Tabs>
+
+Restart the app, and you are done.
+
+## Runner, or install it?
+
+The configs above use your package manager's runner (`npx`, `pnpm dlx`, `yarn dlx`, `bunx`),
+which downloads moreplay the first time and needs no install step (`yarn dlx` needs Yarn 2 or newer).
+You can install it instead:
+
+| How | Command | Good for |
+|---|---|---|
+| Runner (default) | nothing to install | trying it, MCP configs |
+| Global | `npm i -g moreplay`, `pnpm add -g moreplay`, `bun add -g moreplay` | using the `moreplay` command every day; starts faster |
+| In a project | `npm i -D moreplay`, `pnpm add -D moreplay`, `yarn add -D moreplay`, `bun add -d moreplay` | a test suite in a repo: the version is pinned in the lock file, so everyone and CI run the same one |
+
+With a global install, use `"command": "moreplay", "args": []` in the config (or
+`claude mcp add moreplay -- moreplay`). If you use nvm, desktop apps may not see its `PATH`; give
+the full path from `which moreplay` instead. In a project, `npx moreplay ...` (or `pnpm exec`, `yarn`,
+`bunx`) picks the installed version, with no download.
+
+## Try it
+
+Ask your assistant things like:
+
+- "What is on my phone screen right now?"
+- "Open Settings and turn on dark mode."
+- "Open the Clock app and set a timer for 5 minutes."
+- "Log in to my app with test@example.com, then save the steps as a flow called login."
+
+Already have another phone tool, like mobile-mcp? Name the one you want ("Use moreplay to open
+Settings"), so the assistant does not pick the other. Only one of them can control the phone at a
+time: turn the other MCP server off in your AI app (in Claude Code: `/mcp`).
+
+## The tools
+
+| Tool | What it does |
+|---|---|
+| `observe` | Reads the screen as text, one line per button, text or field. |
+| `act` | Runs a list of [steps](../reference/steps/) in one go and returns the screen. Stops at the first step that fails; when the app crashed, the crash comes with it. |
+| `screenshot` | Saves a picture of the screen. The AI only looks at it when it asks to. |
+| `flow` | Records steps, saves them as a flow, runs a saved flow, fixes a broken step, and serves this reference to the AI (`help`). |

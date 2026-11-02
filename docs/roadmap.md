@@ -92,6 +92,6 @@ devices, a screenshot-only (vision) mode for apps with no accessibility tree.
 
 - [x] MCP `instructions` on connect, and `flow {action: "help"}` serving `docs/reference/`
   (steps, selectors, flows, cli); the reference ships in the npm package
-- [ ] Website on GitHub Pages (Starlight or VitePress) built from `docs/reference/`, plus guides
+- [x] Website on GitHub Pages (Starlight, `website/`) built from `docs/reference/`, plus guides
   (record and replay, secrets, CI, Maestro, troubleshooting) and `llms.txt` / `llms-full.txt`
 - [ ] Slim the README down to the pitch and quick start, linking to the website

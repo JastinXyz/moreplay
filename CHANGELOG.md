@@ -5,6 +5,10 @@ in 0.x, a minor bump (0.x.0) may break things and a patch (0.x.y) only fixes the
 
 ## [Unreleased]
 
+### Added
+
+- Docs website at https://moreplay.jstnlt.id/ with guides, the reference, and `llms.txt` / `llms-full.txt` for AI agents.
+
 ## [0.2.0] - 2026-10-28
 
 Upgrading from 0.1: flows that passed may now fail early where they used to pass by accident.

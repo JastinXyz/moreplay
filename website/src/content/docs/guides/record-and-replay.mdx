@@ -1,0 +1,91 @@
+---
+title: Record and replay
+description: Let the AI do a task once, save it as a flow, and replay it without the AI.
+sidebar:
+  order: 1
+---
+
+import Pm from "../../../components/Pm.astro";
+
+## Record a task
+
+Ask the assistant to record, let it do the task, then ask it to save:
+
+> Start recording a flow called login. Open the app, sign in with test@example.com, then save
+> the flow.
+
+Start recording **before** the task, not after exploring it. Wrong turns are cheap to remove
+afterwards, while doing the task twice can create real data twice.
+
+You get `.moreplay/flows/login.yaml` (or wherever you asked it to save):
+
+```yaml
+name: login
+dismiss: [Not now]             # tapped away whenever it shows up (ads, prompts)
+steps:
+  - launch: com.example.app
+  - tap: Sign in
+  - type: {field: Email, value: "${email}"}
+  - wait_for: Home
+  - screenshot: login-ok
+```
+
+Taps on refs (`@12`) are saved as the element's id or text, so the file works in later sessions.
+You can also write or edit these files by hand: see [flows](../../reference/flows/) and
+[steps](../../reference/steps/).
+
+## Keep secrets out of the file
+
+Give passwords and PINs as variables when recording:
+
+> Record a flow called login with the variable pin = 482913.
+
+The saved flow says `${pin}` wherever the value was typed. Pass the real value again when you
+replay. A missing or empty variable fails before anything runs, so an unset env var never types
+an empty PIN.
+
+## Replay it
+
+<Pm run="moreplay run login --var email=test@example.com" />
+
+<img src="../../media/replay.gif" alt="The saved calculator flow replayed from the terminal with no AI, each step printed as it finishes" />
+
+```
+RUN  .moreplay/flows/login.yaml  5 steps
+
+  ✓ launch com.example.app         234 ms
+  ✓ tap "Sign in"                  148 ms
+  ✓ type "${email}" into "Email"   390 ms
+  ✓ wait_for "Home"                812 ms
+  ✓ screenshot login-ok            170 ms
+
+PASS  5 steps in 2.1 s
+Evidence  .moreplay/evidence/login/20261027-123950
+```
+
+Each step waits for its button or text to appear, so flows need no sleeps. Screenshots land in
+`.moreplay/evidence/<flow>/<time>/`. Commit the flows you want to keep and add
+`.moreplay/evidence/` to your `.gitignore`.
+
+Replay a new flow once right after saving it. A replay acts faster than the recording session,
+so timing problems (tapping while a list is still closing) show up there.
+
+## When a step breaks
+
+After the app changes, ask the assistant to run the flow. It sees which step failed and the
+screen at that moment, and patches that step for you. From the terminal, a failed step saves
+`failed-step-N.jpg` and `failed-step-N.txt` next to the run's evidence.
+
+## Reuse and conditions
+
+```yaml
+steps:
+  - run_flow: {file: shared/enter-pin.yaml, vars: {PROMPT: "Enter your PIN"}}
+  - run_flow:
+      when: {visible: "Rate this app"}
+      steps:
+        - tap: "Not now"
+```
+
+`when` and `repeat {while}` check the screen at once, without waiting. Put a `wait_for` before
+them when the element may still be loading.

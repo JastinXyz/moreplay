@@ -1,0 +1,37 @@
+---
+title: Run flows in CI
+description: Suites, tags, JUnit reports and exit codes for running flows from a pipeline.
+sidebar:
+  order: 2
+---
+
+import Pm from "../../../components/Pm.astro";
+
+`moreplay run` needs no AI, so it runs anywhere adb can reach a phone or an emulator: your
+machine, a self-hosted runner with a phone plugged in, or a CI job that boots an emulator.
+
+## A folder is a suite
+
+<Pm run="moreplay run e2e/mobile --include-tags smoke --var pin=$PIN --junit reports/mobile.xml" />
+
+- Every `.yaml` directly in the folder runs, sorted by name, on one agent. Subfolders such as
+  `shared/` hold subflows and are not run on their own.
+- `tags: [smoke]` in a flow lets you pick flows with `--include-tags` and skip them with
+  `--exclude-tags`.
+- A summary closes the run.
+
+## What CI reads
+
+- **Exit code:** 0 when every flow passed, 1 when one failed or none matched, 2 on bad usage.
+- **`--junit file`:** a JUnit XML report that GitHub Actions, GitLab and Jenkins display. A
+  failed step points at its `failed-step-N.jpg` and `.txt`.
+- **`--evidence dir`:** where screenshots go, to upload them as artifacts.
+
+## Tips
+
+- Pin the version with a dev dependency (`npm i -D moreplay`, `pnpm add -D moreplay`, ...), so every machine runs the same one.
+- Pass secrets from the CI's secret store with `--var`; flows only hold `${name}`.
+- Set `NO_COLOR=1` if your CI log shows escape codes.
+- With several devices on one runner, pick one with `ANDROID_SERIAL`.
+- While a run is going, the MCP tools on that device answer "device busy" instead of taking it
+  over, so a local AI session cannot break a run.

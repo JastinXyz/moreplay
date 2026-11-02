@@ -1,0 +1,115 @@
+---
+// One command (or config) per package manager, with a tab bar. The choice is shared by every
+// block on the site and remembered in localStorage.
+import { Code } from "@astrojs/starlight/components";
+
+interface Props {
+  /**
+   * A command to run through the package manager's runner: "moreplay doctor" becomes
+   * "npx -y moreplay doctor", "pnpm dlx moreplay doctor", ... Write {x} to put the runner
+   * elsewhere: "claude mcp add moreplay -- {x} moreplay".
+   */
+  run?: string;
+  npm?: string;
+  pnpm?: string;
+  yarn?: string;
+  bun?: string;
+  lang?: string;
+}
+
+const { run = "", lang = "bash" } = Astro.props;
+const runners = { npm: "npx -y", pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx" } as const;
+const managers = (Object.keys(runners) as (keyof typeof runners)[]).map((pm) => ({
+  pm,
+  code: Astro.props[pm] ?? (run.includes("{x}") ? run.replaceAll("{x}", runners[pm]) : `${runners[pm]} ${run}`),
+}));
+---
+
+<mp-pm class="mp-pm not-content">
+  <div class="bar" role="tablist">
+    <svg class="term" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4" /><path d="M12 16h7" /></svg>
+    {managers.map(({ pm }, i) => (
+      <button type="button" role="tab" data-pm={pm} aria-selected={i === 0 ? "true" : "false"}>{pm}</button>
+    ))}
+  </div>
+  {managers.map(({ pm, code }, i) => (
+    <div class="panel" data-pm={pm} hidden={i !== 0}>
+      <Code code={code} lang={lang} />
+    </div>
+  ))}
+</mp-pm>
+
+<script>
+  const KEY = "moreplay-pm";
+  const read = () => {
+    try { return localStorage.getItem(KEY); } catch { return null; }
+  };
+  const show = (pm: string) => {
+    for (const el of document.querySelectorAll<HTMLElement>("mp-pm")) {
+      if (!el.querySelector(`.panel[data-pm="${pm}"]`)) continue;
+      for (const b of el.querySelectorAll<HTMLElement>("button[data-pm]"))
+        b.setAttribute("aria-selected", String(b.dataset.pm === pm));
+      for (const p of el.querySelectorAll<HTMLElement>(".panel")) p.hidden = p.dataset.pm !== pm;
+    }
+  };
+  class MpPm extends HTMLElement {
+    connectedCallback() {
+      for (const b of this.querySelectorAll<HTMLElement>("button[data-pm]")) {
+        b.addEventListener("click", () => {
+          const pm = b.dataset.pm!;
+          try { localStorage.setItem(KEY, pm); } catch {}
+          show(pm);
+        });
+      }
+      const saved = read();
+      if (saved) show(saved);
+    }
+  }
+  customElements.define("mp-pm", MpPm);
+</script>
+
+<style>
+  .mp-pm {
+    display: block;
+    margin-top: 1.25rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 10px;
+    background: var(--sl-color-gray-6);
+    overflow: hidden;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+  }
+  .term {
+    color: var(--sl-color-gray-3);
+    margin-inline-end: 0.35rem;
+  }
+  button {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: var(--sl-color-gray-3);
+    font: 500 0.8rem var(--sl-font-mono);
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--sl-color-white);
+  }
+  button[aria-selected="true"] {
+    color: var(--sl-color-white);
+    background: var(--sl-color-black);
+    border-color: var(--sl-color-hairline-light);
+  }
+  .panel :global(.expressive-code) {
+    margin: 0;
+  }
+  .panel :global(.expressive-code pre) {
+    border: 0;
+    border-radius: 0;
+  }
+</style>

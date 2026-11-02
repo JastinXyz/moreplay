@@ -1,0 +1,36 @@
+---
+title: Install
+description: What you need, turning on USB debugging, and checking the setup with doctor.
+---
+
+import Pm from "../../components/Pm.astro";
+
+## What you need
+
+- A computer with [Node.js](https://nodejs.org) 20 or newer.
+- `adb`, the tool that talks to Android phones:
+  - macOS: `brew install android-platform-tools`
+  - Windows / Linux: download [SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)
+    and add the folder to your `PATH`.
+- An Android phone (Android 8 or newer) and a USB cable. An emulator works too.
+
+## Turn on USB debugging
+
+1. On the phone, open **Settings > About phone** and tap **Build number** seven times. This
+   unlocks **Developer options**.
+2. Open **Developer options** and turn on **USB debugging**.
+   - Xiaomi, Redmi and POCO phones: also turn on **USB debugging (Security settings)**, or
+     taps will not work.
+3. Plug the phone in and tap **Allow** on the "Allow USB debugging?" prompt.
+
+## Check that it works
+
+<Pm run="moreplay doctor" />
+
+This checks adb, your phone, and the moreplay agent. It taps nothing. Lines with ✓ are fine; a
+✗ comes with a hint on how to fix it.
+
+Nothing is installed on the phone. A small agent (17 KB) is copied to `/data/local/tmp` and runs
+only while your AI app is using moreplay.
+
+Next: [connect your AI app](../connect/).

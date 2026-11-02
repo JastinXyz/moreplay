@@ -54,14 +54,22 @@ digging through git history. If a doc says something the code no longer does, fi
 - `assets/moreplay.jar`: copy of the built jar that ships in the npm package (gitignored).
 - `docs/architecture.md`: how the pieces talk, the agent protocol, the step format (internal).
 - `docs/reference/`: user-facing reference (steps, selectors, flows, cli). Ships in the npm
-  package and is what `flow help` returns, so a behavior change updates it too; it is also
-  meant to become the website's reference pages.
+  package, is what `flow help` returns, and becomes the website's Reference pages, so a
+  behavior change updates it too.
+- `website/`: the docs site (Astro + Starlight, own `package.json`, needs Node 22.12+), deployed
+  to GitHub Pages at `moreplay.jstnlt.id` (`public/CNAME`) by `.github/workflows/docs.yml` on merge.
+  `scripts/sync-reference.mjs` copies `docs/reference/*.md` (first `# Title` -> frontmatter) and
+  the README GIFs in at build time; both copies are gitignored, so edit the originals. Its own
+  pages (overview, install, connect, how fast, guides) repeat README content: keep them in sync.
+  Links inside pages are relative, so they survive a base path. `starlight-llms-txt` makes
+  `llms.txt` / `llms-full.txt`. Commands users run go through `<Pm run="moreplay doctor" />`
+  (`src/components/Pm.astro`: npm / pnpm / yarn / bun tabs), never a bare `npx` code block.
 - `docs/roadmap.md`: what is done, what is next. Update it when a roadmap item lands.
 - `spike/`: benchmark scripts and `RESULTS.md` (measurements vs `uiautomator dump`/mobilecli).
   `mcp-test.mjs` taps the calculator (changes its state); `bench.mjs` is read-only;
   `e2e.mjs '<json [[tool, args], ...]>'` runs MCP calls in one server session (cwd `spike/`, so flows and
   evidence land in `spike/.moreplay/`; gitignored, as is `spike/evidence/` for e2e images).
-- `.github/`: CI workflow, Release workflow (publishes on a `v*` tag), PR template, bug report
+- `.github/`: CI workflow, Release workflow (publishes on a `v*` tag), Docs workflow (site), PR template, bug report
   template. `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE` (MIT).
 
 ## Commands
@@ -74,6 +82,7 @@ npx tsc                # server only
 npm test               # tsc + unit tests (no device)
 node dist/index.js doctor   # checks the connected device (starts the agent, no taps)
 npm pack --dry-run     # what would ship to npm
+cd website && npm install && npm run dev   # docs site at localhost:4321
 node spike/bench.mjs   # timing against a connected device (taps nothing)
 ```
 

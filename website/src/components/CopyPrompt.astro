@@ -1,0 +1,27 @@
+---
+// A button that copies a setup prompt to paste into an AI coding assistant.
+const home = new URL(import.meta.env.BASE_URL.replace(/\/?$/, "/"), import.meta.env.SITE).href;
+const prompt = `Set up moreplay (${home}) so you can use my Android phone.
+1. Check that Node.js 20+ and adb are installed (adb comes with Android SDK Platform-Tools).
+2. Run \`npx -y moreplay doctor\` and fix whatever it marks with ✗. If a step needs me (USB debugging, tapping Allow on the phone), tell me exactly what to do.
+3. Add moreplay as an MCP server in this app with the command \`npx -y moreplay\` (for Claude Code: \`claude mcp add moreplay --scope user -- npx -y moreplay\`).
+4. Tell me to restart the app, then show me what is on my phone screen.
+The full docs for AI agents: ${home}llms-full.txt`;
+---
+
+<button class="mp-button outline copy-prompt" type="button" data-prompt={prompt}>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
+  <span class="label">Copy setup prompt</span>
+</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".copy-prompt")) {
+    const label = button.querySelector(".label")!;
+    const text = label.textContent;
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(button.dataset.prompt ?? "");
+      label.textContent = "Copied, paste it into your AI app";
+      setTimeout(() => (label.textContent = text), 2500);
+    });
+  }
+</script>

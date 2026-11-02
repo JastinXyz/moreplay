@@ -1,0 +1,63 @@
+---
+// Replaces Starlight's centered hero: a left-aligned header with the actions and the setup
+// prompt in one row, like a product docs home rather than a landing page.
+import { Icon } from "@astrojs/starlight/components";
+import CopyPrompt from "./CopyPrompt.astro";
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero || {};
+// Primary actions, then the prompt button, then minimal links (GitHub).
+const primary = actions.filter((a) => a.variant !== "minimal");
+const minimal = actions.filter((a) => a.variant === "minimal");
+---
+
+<header class="mp-hero">
+  <h1 id="_top">{title}</h1>
+  {tagline && <p class="tagline" set:html={tagline} />}
+  <div class="actions">
+    {
+      primary.map(({ text, link, icon }) => (
+        <a class="mp-button primary" href={link}>
+          {text}
+          {icon && <Icon name={icon.name ?? icon} size="1rem" />}
+        </a>
+      ))
+    }
+    <CopyPrompt />
+    {
+      minimal.map(({ text, link, icon }) => (
+        <a class="mp-button minimal" href={link}>
+          {text}
+          {icon && <Icon name={icon.name ?? icon} size="1rem" />}
+        </a>
+      ))
+    }
+  </div>
+</header>
+
+<style>
+  .mp-hero {
+    padding-block: 1.5rem 0.5rem;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--sl-color-white);
+  }
+  .tagline {
+    max-width: 36rem;
+    margin-top: 1rem;
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-gray-2);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+</style>
