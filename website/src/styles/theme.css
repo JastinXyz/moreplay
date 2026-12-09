@@ -1,4 +1,4 @@
-/* Neutral charcoal with Android green as the only accent. */
+/* Neutral docs chrome; green is reserved for small accents. */
 :root {
   --sl-font: "Geist", ui-sans-serif, system-ui, sans-serif;
   --sl-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -12,9 +12,10 @@
   --sl-color-gray-6: #1f1e1d;
   --sl-color-black: #151413;
 
-  --sl-color-accent-low: #10301f;
-  --sl-color-accent: #3ddc84;
-  --sl-color-accent-high: #8ff0b8;
+  --sl-color-accent-low: var(--sl-color-gray-5);
+  --sl-color-accent: var(--sl-color-gray-2);
+  --sl-color-accent-high: var(--sl-color-white);
+  --mp-green: #79d6a1;
 
   --sl-color-bg-nav: var(--sl-color-black);
   --sl-color-bg-sidebar: var(--sl-color-black);
@@ -28,7 +29,6 @@
   --sl-line-height-headings: 1.25;
   --sl-content-width: 46rem;
   --sl-sidebar-width: 17rem;
-  --mp-on-accent: #07210f;
 }
 
 :root[data-theme="light"] {
@@ -42,16 +42,14 @@
   --sl-color-gray-7: #f7f6f4;
   --sl-color-black: #ffffff;
 
-  --sl-color-accent-low: #d9f7e6;
-  --sl-color-accent: #14884a;
-  --sl-color-accent-high: #0b5530;
+  --sl-color-accent-low: var(--sl-color-gray-6);
+  --mp-green: #14663e;
 
   --sl-color-bg-nav: #ffffff;
   --sl-color-bg-sidebar: #ffffff;
   --sl-color-hairline: #ebe9e6;
   --sl-color-hairline-light: #e2dfdc;
   --sl-color-hairline-shade: #ebe9e6;
-  --mp-on-accent: #ffffff;
 }
 
 /* Headings */
@@ -112,7 +110,9 @@ starlight-toc h2 {
   color: var(--sl-color-gray-3);
 }
 starlight-toc a[aria-current="true"] {
-  color: var(--sl-color-accent);
+  color: var(--mp-green);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* Buttons used by the home page header */
@@ -132,14 +132,11 @@ starlight-toc a[aria-current="true"] {
   transition: background 0.15s, border-color 0.15s;
 }
 .mp-button.primary {
-  background: var(--sl-color-accent);
-  color: var(--mp-on-accent);
+  background: var(--sl-color-white);
+  color: var(--sl-color-black);
 }
 .mp-button.primary:hover {
-  background: var(--sl-color-accent-high);
-}
-:root[data-theme="light"] .mp-button.primary:hover {
-  background: #0f6d3b;
+  background: var(--sl-color-gray-1);
 }
 .mp-button.outline {
   background: transparent;
@@ -164,7 +161,9 @@ starlight-toc a[aria-current="true"] {
   background: var(--sl-color-gray-6);
 }
 .card .icon {
-  color: var(--sl-color-accent);
+  --sl-card-border: var(--sl-color-hairline-light);
+  --sl-card-bg: var(--sl-color-black);
+  color: var(--sl-color-gray-2);
 }
 .sl-link-card {
   border-radius: 10px;

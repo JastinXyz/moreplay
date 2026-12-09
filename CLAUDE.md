@@ -61,6 +61,7 @@ digging through git history. If a doc says something the code no longer does, fi
   `scripts/sync-reference.mjs` copies `docs/reference/*.md` (first `# Title` -> frontmatter) and
   the README GIFs in at build time; both copies are gitignored, so edit the originals. Its own
   pages (overview, install, connect, how fast, guides) repeat README content: keep them in sync.
+  The site uses a neutral theme in `website/src/styles/theme.css`, with green reserved for small accents.
   Links inside pages are relative, so they survive a base path. `starlight-llms-txt` makes
   `llms.txt` / `llms-full.txt`. Commands users run go through `<Pm run="moreplay doctor" />`
   (`src/components/Pm.astro`: npm / pnpm / yarn / bun tabs), never a bare `npx` code block.
