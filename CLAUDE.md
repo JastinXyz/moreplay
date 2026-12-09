@@ -24,7 +24,8 @@ digging through git history. If a doc says something the code no longer does, fi
   - `build.sh`: javac + d8 against the newest installed Android platform.
 - `src/`: TypeScript MCP server.
   - `device.ts`: adb, device selection, push/start/stop of the agent, HTTP client.
-  - `index.ts`: CLI entry (`moreplay` = MCP server, `doctor`, `run`, `export`, `import`, `--version`, `--help`).
+  - `index.ts`: CLI entry (`moreplay` = MCP server, `doctor`, `install`, `run`, `export`, `import`, `--version`, `--help`).
+  - `install-cli.ts`: `moreplay install <claude|codex|agy>` delegates MCP registration to the client CLI.
   - `server.ts`: MCP tool registration (`observe`, `act`, `screenshot`, `flow`), the active
     recorder, and process lifecycle.
   - `help.ts`: the MCP `instructions` sent on connect, and `flow {action: "help", name}`, which

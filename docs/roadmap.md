@@ -59,7 +59,7 @@ After launch:
 - [ ] Screen recording as evidence; double tap, drag, pinch
 - [ ] Orientation, location mocking, clipboard, dark mode
 - [ ] Several devices: `--device` per run, sharding a suite across devices
-- [ ] One-command setup for MCP clients (`npx moreplay install claude`)
+- [x] One-command MCP setup for Claude Code, Codex, and Antigravity CLI (`install claude|codex|agy`)
 - [ ] WebView DOM over CDP for debuggable WebViews
 - [ ] `act` returning only what changed on screen, to save tokens
 

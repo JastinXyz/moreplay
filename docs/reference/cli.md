@@ -3,6 +3,7 @@
 ```text
 moreplay                 the MCP server on stdio (what AI apps start)
 moreplay doctor          check adb, the phone and the agent (taps nothing)
+moreplay install ...     register the MCP server in Claude Code, Codex, or Antigravity
 moreplay run ...         replay flows without an AI
 moreplay export ...      flow -> Maestro YAML
 moreplay import ...      Maestro YAML -> flow
@@ -10,6 +11,21 @@ moreplay --version
 ```
 
 With `npx`, put `-y moreplay` first: `npx -y moreplay run login`.
+
+## install
+
+```text
+npx -y moreplay install <claude|codex|agy>
+```
+
+Requires the matching CLI on PATH: Claude Code (`claude`), Codex (`codex`), or Antigravity (`agy`).
+The installer uses the client's `mcp add` command (user scope for Claude Code). It does not start
+moreplay or check the phone. If a `moreplay` entry already exists in the target config, setup stops
+without replacing it.
+
+Restart the client and check `/mcp` in Claude Code, or run `codex mcp list` or `agy mcp list`.
+To remove the entry, use `claude mcp remove --scope user moreplay`, `codex mcp remove moreplay`,
+or `agy mcp remove moreplay`. Exit code: 0 on success, 1 on setup failure, 2 on bad usage.
 
 ## run
 
