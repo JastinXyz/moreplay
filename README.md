@@ -50,15 +50,18 @@ fine; a ✗ comes with a hint on how to fix it.
 
 Any app that supports MCP can use moreplay. Pick yours:
 
-**Claude Code, Codex CLI**: one command.
+**Claude Code, Codex CLI, and Antigravity CLI**: make sure your client is on PATH, then run the
+matching command:
 
 ```bash
-claude mcp add moreplay -- npx -y moreplay
-codex mcp add moreplay -- npx -y moreplay
+npx -y moreplay install claude
+npx -y moreplay install codex
+npx -y moreplay install agy
 ```
 
-`claude mcp add` only adds it for the folder you run it in. Run it in the folder you open Claude
-Code in, or add `--scope user` to have it everywhere.
+Restart your client. Check `/mcp` in Claude Code, or run `codex mcp list` or `agy mcp list`.
+The Claude Code installer uses user scope. For folder-only setup, run
+`claude mcp add moreplay -- npx -y moreplay` from that folder instead.
 
 **Claude Desktop, Cursor, Windsurf, Gemini CLI, Cline and most other apps**: add this to the
 app's MCP config file.

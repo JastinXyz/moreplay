@@ -5,6 +5,8 @@ in 0.x, a minor bump (0.x.0) may break things and a patch (0.x.y) only fixes the
 
 ## [Unreleased]
 
+- Add one-command MCP setup for Claude Code, Codex, and Antigravity CLI with `moreplay install`.
+
 ## [0.2.0] - 2026-10-28
 
 Upgrading from 0.1: flows that passed may now fail early where they used to pass by accident.

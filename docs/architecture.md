@@ -13,6 +13,13 @@ agent (Java jar in /data/local/tmp)        device, runs as the shell user
 apps on screen
 ```
 
+## Client registration
+
+`moreplay install` invokes the selected client's `mcp add` command. Claude Code uses user scope
+and rejects duplicates itself. Codex and Antigravity can replace existing entries, so the installer
+checks their server lists before adding. Registration stores the `npx -y moreplay` launch command;
+it does not start the MCP server, adb, or the device agent.
+
 ## What the model is told
 
 The tool definitions stay under a 3700-char budget because they are re-sent with every
