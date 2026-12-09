@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { parse, stringify } from "yaml";
-import { executeSteps, NESTED_KEYS, RELATIVE_KEYS, saveScreenshot, screen, type ActDevice, type Step, type Subflows } from "./act.js";
+import { executeSteps, NESTED_KEYS, RELATIVE_KEYS, TARGETED, saveScreenshot, screen, type ActDevice, type Step, type Subflows } from "./act.js";
 import type { StepResult } from "./device.js";
 
 /**
@@ -33,6 +33,7 @@ const SHORT_KEY: Record<string, string> = {
   apps: "filter",
   tap: "text",
   long_press: "text",
+  double_tap: "text",
   wait_for: "text",
   wait_gone: "text",
   type: "value",
@@ -40,7 +41,6 @@ const SHORT_KEY: Record<string, string> = {
 
 // Never worth replaying: they only look, and replays wait for elements on their own.
 const NOT_RECORDED = new Set(["observe", "apps", "wait_idle"]);
-const TARGETED = new Set(["tap", "long_press", "type"]);
 const SELECTOR_KEYS = ["ref", "x", "y", "text", "id", "desc", "field", ...RELATIVE_KEYS, ...NESTED_KEYS];
 
 export const DEFAULT_WAIT_MS = 5000;
@@ -247,7 +247,8 @@ export function substitute(steps: Step[], vars: Record<string, string>): Step[] 
 export function withWaits(steps: Step[], waitMs = DEFAULT_WAIT_MS): Step[] {
   return steps.map((s) => {
     if (TARGETED.has(s.op) && SELECTOR_KEYS.some((k) => k in s && k !== "x" && k !== "y") && !("wait" in s)) return { ...s, wait: waitMs };
-    if ((s.op === "tap" || s.op === "long_press") && "x" in s && "y" in s && !("settle" in s)) return { ...s, settle: SETTLE_MS };
+    const coordinateGesture = s.op === "drag" || (s.op !== "type" && (TARGETED.has(s.op) || s.op === "pinch") && "x" in s && "y" in s);
+    if (coordinateGesture && !("settle" in s)) return { ...s, settle: SETTLE_MS };
     if ((s.op === "wait_for" || s.op === "wait_gone") && !("timeout" in s)) return { ...s, timeout: waitMs };
     return s;
   });

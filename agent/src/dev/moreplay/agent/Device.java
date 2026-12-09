@@ -13,6 +13,7 @@ import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
 import android.view.accessibility.AccessibilityWindowInfo;
@@ -28,6 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 /** All device operations. Every op takes a JSON step and returns a short message or throws. */
@@ -190,6 +192,9 @@ final class Device {
             case "windows": return describeWindows();
             case "tap": return tap(s, false);
             case "long_press": return tap(s, true);
+            case "double_tap": return doubleTap(s);
+            case "drag": return drag(s);
+            case "pinch": return pinch(s);
             case "type": return type(s);
             case "swipe": return swipe(coord(s, "x1", true), coord(s, "y1", false), coord(s, "x2", true), coord(s, "y2", false), s.optInt("ms", 250));
             case "scroll": return scroll(s);
@@ -1096,34 +1101,151 @@ final class Device {
     private boolean touch(int action, long down, long at, int x, int y, boolean sync) {
         MotionEvent ev = MotionEvent.obtain(down, at, action, x, y, 0);
         ev.setSource(InputDevice.SOURCE_TOUCHSCREEN);
-        boolean ok = inject(ev, sync);
-        ev.recycle();
-        return ok;
+        return injectTouch(ev, sync);
+    }
+
+    private boolean injectTouch(MotionEvent event, boolean sync) {
+        try { return inject(event, sync); }
+        finally { event.recycle(); }
+    }
+
+    private void tapAt(int[] p, long hold) {
+        long down = SystemClock.uptimeMillis();
+        boolean ok = touch(MotionEvent.ACTION_DOWN, down, down, p[0], p[1], true);
+        if (hold > 0) SystemClock.sleep(hold);
+        ok &= touch(MotionEvent.ACTION_UP, down, SystemClock.uptimeMillis(), p[0], p[1], true);
+        if (!ok) throw new IllegalStateException("inject failed (Xiaomi: enable 'USB debugging (Security settings)')");
+    }
+
+    private String hit(int[] p) {
+        return p[0] + "," + p[1] + (lastHit != null ? " " + lastHit : "");
     }
 
     private String tap(JSONObject s, boolean longPress) throws Exception {
         int[] p = point(s);
+        tapAt(p, longPress ? s.optLong("ms", 700) : 0);
+        return "tapped " + hit(p);
+    }
+
+    private String doubleTap(JSONObject s) throws Exception {
+        int[] p = point(s);
+        tapAt(p, 0);
+        SystemClock.sleep(80);
+        tapAt(p, 0);
+        return "double tapped " + hit(p);
+    }
+
+    private int gestureMs(JSONObject s) throws JSONException {
+        if (!s.has("ms")) return 500;
+        int ms = Integer.parseInt(s.getString("ms"));
+        if (ms < 50 || ms > 5000) throw new IllegalArgumentException("ms must be between 50 and 5000");
+        return ms;
+    }
+
+    private void requireOnScreen(Rect screen, long x, long y) {
+        if (x < screen.left || x >= screen.right || y < screen.top || y >= screen.bottom) {
+            throw new IllegalArgumentException("gesture point outside screen: " + x + "," + y);
+        }
+    }
+
+    private String drag(JSONObject s) throws Exception {
+        int ms = gestureMs(s);
+        if (s.has("settle")) waitIdle(300, s.getInt("settle"));
+        int x1 = coord(s, "x1", true), y1 = coord(s, "y1", false);
+        int x2 = coord(s, "x2", true), y2 = coord(s, "y2", false);
+        Rect screen = screen();
+        requireOnScreen(screen, x1, y1);
+        requireOnScreen(screen, x2, y2);
+        if (x1 == x2 && y1 == y2) throw new IllegalArgumentException("drag needs distinct start and end points");
+        swipe(x1, y1, x2, y2, ms, ViewConfiguration.getLongPressTimeout() + 50L);
+        return "dragged";
+    }
+
+    private boolean pinchEvent(int action, long down, int count, int x, int y, float radius, boolean sync) {
+        MotionEvent.PointerProperties[] props = new MotionEvent.PointerProperties[count];
+        MotionEvent.PointerCoords[] coords = new MotionEvent.PointerCoords[count];
+        for (int i = 0; i < count; i++) {
+            props[i] = new MotionEvent.PointerProperties();
+            props[i].id = i;
+            props[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
+            coords[i] = new MotionEvent.PointerCoords();
+            coords[i].x = x + (i == 0 ? -radius : radius);
+            coords[i].y = y;
+            coords[i].pressure = action == MotionEvent.ACTION_UP ? 0 : 1;
+            coords[i].size = 1;
+        }
+        return injectTouch(MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, count,
+                props, coords, 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0), sync);
+    }
+
+    private String pinch(JSONObject s) throws Exception {
+        int ms = gestureMs(s);
+        int start = Integer.parseInt(s.getString("start"));
+        int end = Integer.parseInt(s.getString("end"));
+        if (start <= 0 || end <= 0 || start == end) throw new IllegalArgumentException("pinch needs distinct positive start/end radii");
+        if (s.has("settle")) waitIdle(300, s.getInt("settle"));
+        int x = coord(s, "x", true), y = coord(s, "y", false);
+        Rect screen = screen();
+        requireOnScreen(screen, (long) x - Math.max(start, end), y);
+        requireOnScreen(screen, (long) x + Math.max(start, end), y);
+
         long down = SystemClock.uptimeMillis();
-        boolean ok = touch(MotionEvent.ACTION_DOWN, down, down, p[0], p[1], true);
-        if (longPress) SystemClock.sleep(s.optLong("ms", 700));
-        ok &= touch(MotionEvent.ACTION_UP, down, SystemClock.uptimeMillis(), p[0], p[1], true);
-        if (!ok) throw new IllegalStateException("inject failed (Xiaomi: enable 'USB debugging (Security settings)')");
-        return "tapped " + p[0] + "," + p[1] + (lastHit != null ? " " + lastHit : "");
+        int count = 1;
+        float radius = start;
+        boolean released = false;
+        try {
+            requireInjected(pinchEvent(MotionEvent.ACTION_DOWN, down, 1, x, y, radius, true));
+            requireInjected(pinchEvent(MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+                    down, 2, x, y, radius, true));
+            count = 2;
+            long begin = SystemClock.uptimeMillis();
+            int frames = Math.max(ms / 16, 4);
+            for (int i = 1; i <= frames; i++) {
+                SystemClock.sleep(Math.max(0, begin + (long) ms * i / frames - SystemClock.uptimeMillis()));
+                radius = start + (end - start) * ((float) i / frames);
+                requireInjected(pinchEvent(MotionEvent.ACTION_MOVE, down, 2, x, y, radius, false));
+            }
+            requireInjected(pinchEvent(MotionEvent.ACTION_POINTER_UP | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+                    down, 2, x, y, radius, true));
+            count = 1;
+            requireInjected(pinchEvent(MotionEvent.ACTION_UP, down, 1, x, y, radius, true));
+            released = true;
+        } finally {
+            if (!released) pinchEvent(MotionEvent.ACTION_CANCEL, down, count, x, y, radius, true);
+        }
+        return "pinched";
+    }
+
+    private void requireInjected(boolean ok) {
+        if (!ok) throw new IllegalStateException("inject failed");
     }
 
     private String swipe(int x1, int y1, int x2, int y2, int ms) {
-        long down = SystemClock.uptimeMillis();
-        touch(MotionEvent.ACTION_DOWN, down, down, x1, y1, false);
-        int steps = Math.max(ms / 16, 4);
-        for (int i = 1; i < steps; i++) {
-            SystemClock.sleep(ms / steps);
-            float f = (float) i / steps;
-            touch(MotionEvent.ACTION_MOVE, down, SystemClock.uptimeMillis(),
-                    (int) (x1 + (x2 - x1) * f), (int) (y1 + (y2 - y1) * f), false);
-        }
-        boolean ok = touch(MotionEvent.ACTION_UP, down, SystemClock.uptimeMillis(), x2, y2, true);
-        if (!ok) throw new IllegalStateException("inject failed");
+        swipe(x1, y1, x2, y2, ms, 0);
         return "swiped";
+    }
+
+    private void swipe(int x1, int y1, int x2, int y2, int ms, long hold) {
+        long down = SystemClock.uptimeMillis();
+        int x = x1, y = y1;
+        boolean released = false;
+        try {
+            requireInjected(touch(MotionEvent.ACTION_DOWN, down, down, x, y, hold > 0));
+            if (hold > 0) SystemClock.sleep(hold);
+            long begin = SystemClock.uptimeMillis();
+            int steps = Math.max(ms / 16, 4);
+            for (int i = 1; i <= steps; i++) {
+                SystemClock.sleep(Math.max(0, begin + (long) ms * i / steps - SystemClock.uptimeMillis()));
+                float f = (float) i / steps;
+                x = (int) (x1 + (x2 - x1) * f);
+                y = (int) (y1 + (y2 - y1) * f);
+                requireInjected(touch(MotionEvent.ACTION_MOVE, down, SystemClock.uptimeMillis(), x, y, false));
+            }
+            requireInjected(touch(MotionEvent.ACTION_UP, down, SystemClock.uptimeMillis(), x2, y2, true));
+            released = true;
+        } finally {
+            if (!released) touch(MotionEvent.ACTION_CANCEL, down, SystemClock.uptimeMillis(), x, y, true);
+        }
     }
 
     /**

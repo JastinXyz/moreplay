@@ -96,7 +96,7 @@ Bound to 127.0.0.1 on the device; reached only through `adb forward`.
 
 ## Steps
 
-Each step is `{"op": "...", ...}`. Targets for tap/long_press/type/wait_*:
+Each step is `{"op": "...", ...}`. Targets for tap/double_tap/long_press/type/wait_*:
 `ref` (from the latest observe) | `x`,`y` | `text` (text or content-desc, exact first, then
 contains, case-insensitive) | `id` (full or the part after `:id/`) | `desc`. When the matched node
 is not clickable, the agent taps its nearest clickable ancestor. A selector tap reports what it
@@ -108,6 +108,11 @@ the keyboard is up on closing it, so a search result needed two taps; (2) waits 
 target's bounds stay the same for 60 ms (refreshing that one node, at most 1.5 s), so a target
 still moving (a list closing above it, a calendar sliding up as the keyboard hides) is not
 tapped where it was. That costs roughly 100-200 ms per tap.
+
+`double_tap` resolves the target once and taps the same point twice. `drag` holds the initial
+point past Android's long-press timeout, then uses the swipe path. `pinch` injects two stable
+pointer IDs along a horizontal path about a fixed center. Drag and pinch settle before replay;
+the agent cancels an incomplete touch sequence on injection failure.
 
 `type {field}` finds the field by, best first: an editable whose hint matches exactly (filled
 or not; a filled field's text is its value), one whose text matches exactly, the nearest

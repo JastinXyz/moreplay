@@ -1,6 +1,6 @@
 # Selectors
 
-How a step says which element it means. Used by `tap`, `long_press`, `type`, `wait_for`,
+How a step says which element it means. Used by `tap`, `double_tap`, `long_press`, `type`, `wait_for`,
 `wait_gone`, `scroll {until}`, the anchors of position keys, `run_flow {when}`, `repeat {while}`
 and the `dismiss` list.
 

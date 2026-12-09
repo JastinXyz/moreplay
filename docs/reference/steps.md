@@ -9,9 +9,12 @@ explained in the selectors topic.
 | Step | Parameters | Short form |
 |---|---|---|
 | `tap` | target | `tap: Sign in` |
+| `double_tap` | target (same as `tap`); taps the same point twice | `double_tap: Photo` |
 | `long_press` | target, `ms` (default 700) | `long_press: Photo` |
 | `type` | `value`; where: a target, or `field` (the field's hint, its text, or the label right above it; works on filled fields too), or nothing for the focused field; `submit: true` presses enter after. Replaces the field's text; `append: true` keeps it. Fails at once when the field stays empty (it refused the characters) | `type: hello` |
 | `swipe` | `x1`, `y1`, `x2`, `y2` (pixels or `"50%"`), `ms` (default 250) | |
+| `drag` | Same coordinates as `swipe`. Holds the start point past Android's long-press timeout, then moves. `ms` is movement time (50–5000, default 500) | |
+| `pinch` | Center `x`, `y` (pixels or `"50%"`); `start` and `end` are distinct positive pixel distances **from the center to each finger**. Both fingers move horizontally; smaller `end` pinches in, larger spreads out. `ms`: 50–5000, default 500 | |
 | `scroll` | `dir`: down, up, left, right; `until`: a target to scroll to (fails if the end comes first); `max` swipes (default 10) | `scroll: down` |
 | `key` | back, home, enter, recents, delete, tab, or an Android keycode | `key: back` |
 | `hide_keyboard` | | |

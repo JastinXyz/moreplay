@@ -20,7 +20,7 @@ digging through git history. If a doc says something the code no longer does, fi
 - `agent/`: device-side Java agent, built into `agent/build/moreplay.jar` (dex inside).
   `build.sh` generates `Version.java` from `package.json`, and `/ping` answers `pong <version>`.
   - `Main.java`: UiAutomation bootstrap (reflection) + minimal HTTP server.
-  - `Device.java`: every op (observe, tap, type, scroll, wait_*, key, screenshot).
+  - `Device.java`: on-device ops, including selector-based double tap, hold-to-drag, and two-pointer pinch.
   - `build.sh`: javac + d8 against the newest installed Android platform.
 - `src/`: TypeScript MCP server.
   - `device.ts`: adb, device selection, push/start/stop of the agent, HTTP client.

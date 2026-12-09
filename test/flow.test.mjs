@@ -61,6 +61,32 @@ test("recording replaces refs with the selector the agent reported", () => {
   for (const op of ["observe", "apps", "wait_idle"]) assert.equal(toRecorded({ op }, { op, ok: true, ms: 1 }), null);
 });
 
+test("gestures survive recording and replay with selector or screen-settle waits", async () => {
+  const steps = [
+    { op: "double_tap", ref: 3 },
+    { op: "drag", x1: "20%", y1: "25%", x2: "75%", y2: "80%" },
+    { op: "pinch", x: "50%", y: "50%", start: 60, end: 150 },
+  ];
+  const rec = new Recorder("gestures");
+  const device = fakeDevice((s) => ({ ok: true, ...(s.ref ? { sel: { text: "Photo" } } : {}) }));
+  await runAct(device, steps, { evidenceDir: tmpdir(), observeAfter: false, onSuccess: (s, r) => rec.add(s, r) });
+  assert.deepEqual(rec.toFile().steps, [
+    { double_tap: "Photo" },
+    { drag: { x1: "20%", y1: "25%", x2: "75%", y2: "80%" } },
+    { pinch: { x: "50%", y: "50%", start: 60, end: 150 } },
+  ]);
+  const replay = fakeDevice();
+  const result = await runFlow(replay, rec.toFile(), { evidenceDir: tmpdir() });
+  assert.equal(result.ok, true);
+  assert.deepEqual(replay.batches[0], [
+    { op: "double_tap", text: "Photo", wait: 5000 },
+    { ...steps[1], settle: 3000 },
+    { ...steps[2], settle: 3000 },
+  ]);
+  assert.deepEqual(toRecorded(steps[0], { op: "double_tap", ok: true, ms: 80, out: "double tapped 10,20" }),
+    { op: "double_tap", x: 10, y: 20 });
+});
+
 test("steps inside repeat and run_flow are saved in the short form too", () => {
   const rec = new Recorder("pick");
   rec.add({ op: "repeat", times: 3, steps: [{ op: "tap", text: "A" }, { op: "wait_idle", timeout: 3000 }] }, { op: "repeat", ok: true, ms: 1 });

@@ -123,6 +123,7 @@ Ask your assistant things like:
 - "What is on my phone screen right now?"
 - "Open Settings and turn on dark mode."
 - "Open the Clock app and set a timer for 5 minutes."
+- "Double-tap the photo, then pinch in to zoom out."
 - "Log in to my app with test@example.com, then save the steps as a flow called login."
 
 **Already have another phone tool, like mobile-mcp?** Name the one you want, so the assistant
