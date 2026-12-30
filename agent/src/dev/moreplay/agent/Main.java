@@ -61,6 +61,8 @@ public final class Main {
         HandlerThread thread = new HandlerThread("moreplay-uia");
         thread.start();
         Looper looper = thread.getLooper();
+        // AccessibilityInteractionClient needs the main looper on Android 16; app_process does not prepare it.
+        Looper.prepareMainLooper();
 
         Class<?> connClass = Class.forName("android.app.UiAutomationConnection");
         Object connection = connClass.getDeclaredConstructor().newInstance();

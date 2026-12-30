@@ -58,6 +58,7 @@ a shell) stop each other's agent, since starting one kills any other. So:
 
 ## UiAutomation bootstrap (agent/Main.java)
 
+`Looper.prepareMainLooper()` first (`app_process` does not do it, and Android 16 crashes without it), then
 `new UiAutomationConnection()` and `new UiAutomation(Looper, connection)` by reflection, then
 `connectWithTimeout(FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES, 5000)` (falls back to
 `connect(int)`). `FLAG_RETRIEVE_INTERACTIVE_WINDOWS` is added to the service info. Pattern taken
