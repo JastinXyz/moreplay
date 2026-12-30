@@ -5,10 +5,13 @@ in 0.x, a minor bump (0.x.0) may break things and a patch (0.x.y) only fixes the
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 - Add `double_tap`, `drag`, and `pinch` steps to `act` and recorded flows.
 - Add `orientation`, `location` (mocked GPS, Android 12+), `dark_mode` and `clipboard` steps.
 - Add one-command MCP setup for Claude Code, Codex, and Antigravity CLI with `moreplay install`.
-- Prepare the main looper before connecting, for the agent crash at startup on Android 16 (#51).
+- Fix for the agent crashing at startup on Android 16 (#51). Not yet confirmed on an Android 16
+  phone; please report back if you have one.
 
 ## [0.2.0] - 2026-10-28
 
@@ -79,6 +82,7 @@ First release.
 - `moreplay export` / `import` convert flows to and from Maestro YAML.
 - `moreplay doctor` checks adb, the device and the agent.
 
-[Unreleased]: https://github.com/JastinXyz/moreplay/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/JastinXyz/moreplay/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/JastinXyz/moreplay/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JastinXyz/moreplay/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JastinXyz/moreplay/releases/tag/v0.1.0
