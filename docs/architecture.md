@@ -165,6 +165,10 @@ measured as the union of every window the system lists.
 | logs | `package`, `level` (V D I W E F, default W), `since` (`30s`, `2m`, `1h`; default 60s), `lines` (default 50, max 500) | server (`logcat -d -v brief -T <since>`, `--pid` while the app runs, else its crash buffer). Long lines are cut at 240 chars and repeats folded into `(xN)` to keep tokens down |
 | open_link | `url` (one line, single-quoted), optional `package` | server (`am start -W -a VIEW -d`; an `Error:` line fails the step) |
 | permissions | `package`, `grant` (names or `"all"`), `revoke`; `CAMERA` means `android.permission.CAMERA` | server (`pm grant/revoke`; `all` = the app's requested permissions from `dumpsys package`, skipping the ones pm refuses) |
+| orientation | `value` | agent (`UiAutomation.setRotation`, then up to 2 s for the screen to turn) |
+| location | `value`: `lat,lng` or `off` | agent (`Settings.java`: a shell loop on `cmd location providers` mocks gps, network and fused and sends the point every second; it removes the mocks when its stdin closes, so also when the agent is killed. Providers already mocked by another app are skipped and named in the output) |
+| clipboard | optional `value` | agent (`IClipboard` by reflection as `com.android.shell`, arguments filled by type; the copied value is not echoed) |
+| dark_mode | `value`: on, off, auto | server (`cmd uimode night`; fails unless the answer confirms the mode) |
 | screenshot | `name`: a file name (saved in `.moreplay/evidence`, made safe) or a path (absolute or with a slash, used as given; `.jpg` added) | server |
 
 The `act` tool (`src/act.ts`) splits a batch into runs of agent ops and server ops, executes them in order,

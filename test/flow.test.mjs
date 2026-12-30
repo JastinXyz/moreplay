@@ -87,6 +87,23 @@ test("gestures survive recording and replay with selector or screen-settle waits
     { op: "double_tap", x: 10, y: 20 });
 });
 
+test("phone settings are saved short and come back from YAML unchanged", async () => {
+  const steps = [
+    { op: "orientation", value: "landscape" },
+    { op: "location", value: "-6.2,106.8" },
+    { op: "location", value: "off" },
+    { op: "dark_mode", value: "on" },
+    { op: "clipboard", value: "12345" },
+    { op: "clipboard" },
+  ];
+  const rec = new Recorder("settings");
+  steps.forEach((s) => rec.add(s, { op: s.op, ok: true, ms: 1 }));
+  assert.deepEqual(rec.toFile().steps[1], { location: "-6.2,106.8" });
+  const dir = await mkdtemp(join(tmpdir(), "moreplay-"));
+  await saveFlow(dir, rec.toFile());
+  assert.deepEqual((await loadFlow(dir, "settings")).flow.steps.map(fromCompact), steps);
+});
+
 test("steps inside repeat and run_flow are saved in the short form too", () => {
   const rec = new Recorder("pick");
   rec.add({ op: "repeat", times: 3, steps: [{ op: "tap", text: "A" }, { op: "wait_idle", timeout: 3000 }] }, { op: "repeat", ok: true, ms: 1 });

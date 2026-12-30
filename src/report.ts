@@ -65,6 +65,11 @@ export function describeStep(s: Step): string {
       const until = s.until === undefined ? "" : ` until ${typeof s.until === "object" ? target(s.until as Record<string, unknown>) : quote(s.until)}`;
       return `scroll ${s.dir ?? "down"}${until}`;
     }
+    case "orientation":
+    case "location":
+    case "dark_mode":
+    case "clipboard":
+      return s.value === undefined ? s.op : `${s.op} ${quote(s.value)}`;
     case "key":
       return `key ${s.key}`;
     case "sleep":

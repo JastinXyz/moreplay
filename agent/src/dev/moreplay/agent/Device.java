@@ -38,6 +38,7 @@ final class Device {
     private static final long POLL_MS = 40;
 
     private final UiAutomation automation;
+    private final Settings settings = new Settings();
     private final Method injectNoAnimWait;
     // Tap targets from the latest observe, so steps can say {"ref": 12}.
     private final Map<Integer, Ref> refs = new HashMap<>();
@@ -204,6 +205,9 @@ final class Device {
             case "wait_idle": return waitIdle(s.optInt("quietMs", 300), s.optInt("timeout", 5000));
             case "sleep": SystemClock.sleep(s.getLong("ms")); return "ok";
             case "hide_keyboard": return hideKeyboard();
+            case "orientation": return orientation(s.getString("value"));
+            case "location": return settings.location(s.getString("value"));
+            case "clipboard": return s.has("value") ? Settings.copy(s.getString("value")) : Settings.clipboard();
             default: throw new IllegalArgumentException("unknown op: " + op);
         }
     }
@@ -554,6 +558,27 @@ final class Device {
             all.union(r);
         }
         return all;
+    }
+
+    private static final long ROTATE_MS = 2000;
+
+    // shortcut: assumes a phone, whose rotation 0 is portrait; tablets that are landscape at 0 need the display's natural size.
+    private String orientation(String value) throws Exception {
+        boolean landscape = value.equals("landscape");
+        if (!landscape && !value.equals("portrait") && !value.equals("auto")) {
+            throw new IllegalArgumentException("orientation must be portrait, landscape or auto, got: " + value);
+        }
+        int rotation = value.equals("auto") ? UiAutomation.ROTATION_UNFREEZE
+                : landscape ? UiAutomation.ROTATION_FREEZE_90 : UiAutomation.ROTATION_FREEZE_0;
+        if (!automation.setRotation(rotation)) throw new IllegalStateException("the phone refused to rotate");
+        if (value.equals("auto")) return "auto-rotate on";
+        long deadline = SystemClock.uptimeMillis() + ROTATE_MS;
+        while (true) {
+            Rect r = screen();
+            if (r.width() > r.height() == landscape) return value;
+            if (SystemClock.uptimeMillis() > deadline) return value + " set, but the app in front keeps its own orientation";
+            SystemClock.sleep(POLL_MS);
+        }
     }
 
     /** A coordinate in pixels, or "50%" of the screen's width (x) or height (y). */
