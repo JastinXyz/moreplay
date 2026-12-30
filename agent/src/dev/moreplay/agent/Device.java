@@ -1157,7 +1157,8 @@ final class Device {
         requireOnScreen(screen, x1, y1);
         requireOnScreen(screen, x2, y2);
         if (x1 == x2 && y1 == y2) throw new IllegalArgumentException("drag needs distinct start and end points");
-        swipe(x1, y1, x2, y2, ms, ViewConfiguration.getLongPressTimeout() + 50L);
+        // Wide margin: 50 ms past the timeout, Chrome often had not picked the item up yet.
+        swipe(x1, y1, x2, y2, ms, ViewConfiguration.getLongPressTimeout() + 250L);
         return "dragged";
     }
 
