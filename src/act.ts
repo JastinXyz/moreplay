@@ -16,7 +16,7 @@ export type Step = { op: string } & Record<string, unknown>;
 
 // Ops handled on the laptop side; everything else goes to the on-device agent in one request.
 export const HOST_OPS = new Set([
-  "launch", "stop_app", "clear_app", "install_app", "uninstall_app", "open_link", "permissions", "logs", "apps", "screenshot", "run_flow", "repeat",
+  "launch", "stop_app", "clear_app", "install_app", "uninstall_app", "open_link", "permissions", "dark_mode", "logs", "apps", "screenshot", "run_flow", "repeat",
 ]);
 
 // How long the tree must stay unchanged before a screenshot step captures it.
@@ -440,6 +440,13 @@ async function hostOp(device: ActDevice, step: Step, evidenceDir: string): Promi
     }
     case "permissions":
       return permissions(device, step);
+    case "dark_mode": {
+      const mode = { on: "yes", off: "no", auto: "auto" }[String(step.value)];
+      if (!mode) throw new Error(`dark_mode must be on, off or auto, got: ${step.value}`);
+      const out = (await device.shell(`cmd uimode night ${mode} 2>&1`)).trim();
+      if (out !== `Night mode: ${mode}`) throw new Error(`dark_mode: ${out || "no answer"}`);
+      return `dark mode ${step.value}`;
+    }
     case "logs":
       return logs(device, step);
     case "stop_app": {

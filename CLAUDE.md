@@ -21,6 +21,7 @@ digging through git history. If a doc says something the code no longer does, fi
   `build.sh` generates `Version.java` from `package.json`, and `/ping` answers `pong <version>`.
   - `Main.java`: UiAutomation bootstrap (reflection) + minimal HTTP server.
   - `Device.java`: on-device ops, including selector-based double tap, hold-to-drag, and two-pointer pinch.
+  - `Settings.java`: mocked location (a shell loop that undoes itself when the agent dies) and clipboard.
   - `build.sh`: javac + d8 against the newest installed Android platform.
 - `src/`: TypeScript MCP server.
   - `device.ts`: adb, device selection, push/start/stop of the agent, HTTP client.
@@ -168,5 +169,8 @@ installed with Homebrew's `sdkmanager`). Server-only changes need just `npx tsc`
   check refreshes only the target node; a full `find()` per poll made each tap ~0.5 s slower.
 - `scroll {until: "Text"}` (a string) was silently ignored by the agent, so the step scrolled once
   and passed without checking. Short forms must be handled wherever a selector is read.
+- A mocked location sent once never reaches an app that starts listening later (it timed out in
+  Chrome), so `location` sends it every second. BlueStacks mocks the `network` provider itself:
+  never remove a mock moreplay did not add.
 - Xiaomi/HyperOS needs "USB debugging (Security settings)" for input injection (the owner's
   rooted POCO X5 worked without a visible error; unproven on stock devices).

@@ -37,6 +37,10 @@ const SHORT_KEY: Record<string, string> = {
   wait_for: "text",
   wait_gone: "text",
   type: "value",
+  orientation: "value",
+  location: "value",
+  dark_mode: "value",
+  clipboard: "value",
 };
 
 // Never worth replaying: they only look, and replays wait for elements on their own.

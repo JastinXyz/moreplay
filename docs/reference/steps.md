@@ -44,6 +44,17 @@ explained in the selectors topic.
 | `apps` | `filter` (lists installed apps) | `apps: shop` |
 | `logs` | `package`, `level` (V D I W E F, default W), `since` (`30s`, `2m`; default 60s), `lines` (default 50) | |
 
+## Phone settings
+
+| Step | Parameters | Short form |
+|---|---|---|
+| `orientation` | `value`: portrait, landscape or auto (auto-rotate). An app that locks its own orientation stays as it is, and the step says so | `orientation: landscape` |
+| `location` | `value`: `lat,lng` to mock the location (Android 12+), or `off`. Give another point to move. The real location comes back on its own when moreplay stops | `location: "-6.2,106.8"` |
+| `dark_mode` | `value`: on, off or auto | `dark_mode: on` |
+| `clipboard` | `value` to copy; without it, returns the clipboard's text. Paste into the focused field with `key: 279` | `clipboard: hello` |
+
+`orientation`, `dark_mode` and the clipboard stay as set after a run: end the flow by setting them back.
+
 ## Control flow
 
 | Step | Parameters |

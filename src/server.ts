@@ -42,14 +42,15 @@ export async function startServer(): Promise<void> {
     {
       description: [
         "Batch steps in one call. Stops on failure (optional:true skips missing targets). Returns the screen.",
-        "Target (tap/double_tap/long_press/type/wait_*): ref | x,y | text (also content-desc; exact, else contains; '/re/' = regex) | id | desc, + below/above/leftOf/rightOf/childOf/containsChild:<target>, index:n, checked/enabled/selected/focused:bool. x,y may be '50%'.",
+        "Target (tap/double_tap/long_press/type/wait_*): ref | x,y | text (or content-desc; exact, else contains; '/re/' = regex) | id | desc, + below/above/leftOf/rightOf/childOf/containsChild:<target>, index:n, checked/enabled/selected/focused:bool. x,y may be '50%'.",
         "Ops: tap, long_press{ms}, type{value, field?=its label, submit?, append?} (no target = focused),",
         "scroll{dir:down|up|left|right, until?:target, max?}, swipe/drag{x1,y1,x2,y2,ms?}, pinch{x,y,start,end,ms?} (px radii), key{key:back|home|enter|recents|delete|tab|<keycode>},",
-        "wait_for{target, timeout?=5000}, wait_gone{target, timeout?}, wait_idle{quietMs?=300, timeout?}, sleep{ms},",
+        "wait_for/wait_gone{target, timeout?=5000}, wait_idle, sleep{ms},",
         "launch{package, args?:{k: v}}, stop_app{package}, clear_app{package} (wipes data), install_app{path, grant?}, uninstall_app{package},",
-        "open_link{url, package?}, permissions{package, grant?:[CAMERA..]|'all', revoke?}, logs{package?, level?=W, since?=60s, lines?=50}, apps{filter?}, screenshot{name} (name or path; saved, not shown), observe, hide_keyboard,",
+        "open_link{url, package?}, permissions{package, grant?:[CAMERA..]|'all', revoke?}, logs{package?, level?=W, since?=60s, lines?}, apps{filter?}, screenshot{name} (saved, not shown), observe, hide_keyboard,",
+        "With {value}: orientation portrait|landscape|auto, location 'lat,lng'|off, dark_mode on|off, clipboard text (none = read),",
         "repeat{times? | while?:{visible|notVisible: target}, steps},",
-        "run_flow{file? | steps?, vars?, when?:{visible|notVisible: target | true: '${!!X}'}}: subflow (file relative to the flow), skipped if when fails.",
+        "run_flow{file? | steps?, vars?, when?:{visible|notVisible: target | true: '${!!X}'}}: subflow.",
       ].join("\n"),
       inputSchema: {
         steps: z.array(z.object({ op: z.string() }).passthrough()).min(1),

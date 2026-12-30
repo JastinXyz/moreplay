@@ -52,6 +52,15 @@ test("host ops split the batch and run in order", async () => {
   assert.match(out, /✓ launch \d+ms launched com\.app\/\.Main/);
 });
 
+test("dark_mode switches night mode and fails when the phone does not confirm it", async () => {
+  const d = fakeDevice({ shell: { "night yes": "Night mode: yes\n", "night no": "Night mode: yes\n" } });
+  assert.match(await runAct(d, [{ op: "dark_mode", value: "on" }], opts), /✓ dark_mode \d+ms dark mode on/);
+  assert.match(await runAct(d, [{ op: "dark_mode", value: "off" }], opts), /✗ dark_mode \d+ms dark_mode: Night mode: yes/);
+  const before = d.calls.length;
+  assert.match(await runAct(d, [{ op: "dark_mode", value: "yes; reboot" }], opts), /✗ dark_mode .*must be on, off or auto/);
+  assert.equal(d.calls.length, before, "a bad value never reaches the shell");
+});
+
 test("stops at the first failure and skips later steps", async () => {
   const d = fakeDevice({ fail: ["wait_for"] });
   const out = await runAct(d, [{ op: "tap", text: "A" }, { op: "wait_for", text: "B" }, { op: "launch", package: "com.app" }], opts);
