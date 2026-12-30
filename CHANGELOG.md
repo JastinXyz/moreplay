@@ -5,6 +5,7 @@ in 0.x, a minor bump (0.x.0) may break things and a patch (0.x.y) only fixes the
 
 ## [Unreleased]
 
+- Add `double_tap`, `drag`, and `pinch` steps to `act` and recorded flows.
 - Add one-command MCP setup for Claude Code, Codex, and Antigravity CLI with `moreplay install`.
 - Prepare the main looper before connecting, for the agent crash at startup on Android 16 (#51).
 

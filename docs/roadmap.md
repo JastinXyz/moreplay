@@ -56,7 +56,8 @@ What users of those tools reach for or complain about. Before launch:
 
 After launch:
 
-- [ ] Screen recording as evidence; double tap, drag, pinch
+- [x] Double tap, drag, pinch
+- [ ] Screen recording as evidence
 - [ ] Orientation, location mocking, clipboard, dark mode
 - [ ] Several devices: `--device` per run, sharding a suite across devices
 - [x] One-command MCP setup for Claude Code, Codex, and Antigravity CLI (`install claude|codex|agy`)

@@ -86,7 +86,10 @@ export function describeStep(s: Step): string {
       return `run_flow ${what}${cond}`;
     }
     case "swipe":
-      return `swipe ${s.x1},${s.y1} -> ${s.x2},${s.y2}`;
+    case "drag":
+      return `${s.op} ${s.x1},${s.y1} -> ${s.x2},${s.y2}`;
+    case "pinch":
+      return `pinch ${t} ${s.start}px -> ${s.end}px`;
   }
   return t ? `${s.op} ${t}` : s.op;
 }

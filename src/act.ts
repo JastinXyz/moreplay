@@ -22,7 +22,7 @@ export const HOST_OPS = new Set([
 // How long the tree must stay unchanged before a screenshot step captures it.
 const SETTLE_MS = 400;
 
-const TARGETED = new Set(["tap", "long_press", "type"]);
+export const TARGETED = new Set(["tap", "long_press", "double_tap", "type"]);
 /** Position keys of a target (the agent's `Device.RELATIVE`): below/above/leftOf/rightOf another target. */
 export const RELATIVE_KEYS = ["below", "above", "leftOf", "rightOf"];
 /** Target keys that name another target: the element sits inside it / holds it. */
